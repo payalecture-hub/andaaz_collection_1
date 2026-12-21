@@ -1,0 +1,3 @@
+# never ship anything but the storefront itself
+README.md
+*.zip

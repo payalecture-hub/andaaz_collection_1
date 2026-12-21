@@ -1,0 +1,10 @@
+{
+  "template": {
+    "slug": "andaaz-collection",
+    "title": "Andaaz Collection",
+    "kind": "Storefront",
+    "description": "Andaaz Collection storefront with seller console (@andaaz_collection_1, WhatsApp +91 84216 16883).",
+    "tags": ["Storefront", "Fashion", "Streetwear"]
+  },
+  "workspace": { "runtime": "worker" }
+}

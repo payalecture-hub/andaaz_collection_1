@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Atelier — 3D Interior Studio</title>
+<meta name="description" content="Design a complete interior in true 3D: exact room dimensions, walls, windows, frames, ceiling designs, lights, fans and furniture you can drag — then share it with a link.">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:">
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="scene" aria-label="3D room"></canvas>
+
+<!-- Top bar -->
+<header id="topbar">
+  <div class="brand">
+    <div class="brand-mark">A<span>3D</span></div>
+    <div>
+      <h1>Atelier <em>Interior Studio</em></h1>
+      <p>Design your home in true 3D — drag, orbit, walk through it</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <select id="roomSize" title="Room size">
+      <option value="studio">Studio · 6 × 4.5 m</option>
+      <option value="living" selected>Living room · 8 × 6 m</option>
+      <option value="loft">Loft · 10 × 7.5 m</option>
+      <option value="custom">📐 Custom size…</option>
+    </select>
+    <button id="btnRoom" class="tbtn">📐 Room builder</button>
+    <button id="btnExport" class="tbtn" title="Download design as JSON">⬇ Export</button>
+    <label class="tbtn" style="display:inline-flex;align-items:center" title="Load a design file">⬆ Import<input id="importFile" type="file" accept=".json,application/json" hidden></label>
+    <select id="preset" title="Room presets">
+      <option value="">✦ Start from a styled room…</option>
+      <option value="grand">🏛 The Grand Salon · signature</option>
+      <option value="modern">Modern Living</option>
+      <option value="cozy">Cozy Reading Corner</option>
+      <option value="bedroom">Serene Bedroom</option>
+      <option value="scandi">Scandinavian</option>
+      <option value="luxury">Luxury Lounge</option>
+      <option value="office">Home Office</option>
+    </select>
+    <button id="btnSave" class="tbtn">💾 Save</button>
+    <button id="btnPhoto" class="tbtn accent">📸 Snapshot</button><button id="btnShare" class="tbtn accent"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4.2 4.2 0 0 0 6 .4l2-2a4.2 4.2 0 0 0-6-6l-1.2 1.2"/><path d="M14 10.5a4.2 4.2 0 0 0-6-.4l-2 2a4.2 4.2 0 0 0 6 6l1.2-1.2"/></svg>Share</button>
+    <button id="btnMore" class="tbtn" aria-label="More options"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18.5" cy="12" r="1.5"/></svg></button>
+  </div>
+</header>
+
+<!-- Left catalog -->
+<aside id="catalog" class="panel">
+  <div class="panel-head">
+    <h2>Furniture</h2>
+    <span id="itemCount">0 pieces</span>
+  </div>
+  <p class="hint">Tap a piece to add it, then drag it around the floor.</p>
+  <button id="featuredSalon" class="featured" title="Load the signature luxury interior">
+    <span class="feat-thumb" aria-hidden="true">🏛</span>
+    <span class="feat-txt"><b>The Grand Salon</b><small>Signature interior · marble, brass &amp; emerald velvet</small></span>
+    <span class="feat-go">Load</span>
+  </button>
+  <div id="catalogGrid"></div>
+  <div class="panel-head" style="margin-top:14px"><h2>➕ Add your own item</h2></div>
+  <p class="hint">Upload a photo or pick one from the web — we turn any flat image into a 3D object you can drag, rotate &amp; resize in the room. Best with a clean, front-facing product photo (white/plain background works best).</p>
+  <label class="upbtn" for="photoInput">📸 Upload a photo <span id="photoName"></span></label>
+  <input id="photoInput" type="file" accept="image/*" hidden>
+  <div class="numrow" style="margin-top:8px"><input type="number" id="customH" min="0.2" max="4" step="0.1" value="1.2" title="Height in metres"><span class="lbl" style="margin:0">item height (m) · depth auto</span></div>
+  <div class="numrow" style="margin-top:8px"><input type="search" id="webSearch" placeholder="Search the web for e.g. “velvet armchair”…"><button id="btnWebSearch" class="mini-btn">Search</button></div>
+  <div id="webResults" class="web-results"></div>
+  <p class="hint" style="margin-top:6px">Or paste an image URL: <span class="numrow"><input type="url" id="imgUrl" placeholder="https://…/chair.png"><button id="btnImgUrl" class="mini-btn">Add</button></span></p>
+  <div id="myItemsWrap"><div class="panel-head"><h2>My items</h2><span id="myCount">0</span></div><div id="myItems" class="my-grid"><p class="hint">Nothing custom yet — upload a photo above.</p></div></div>
+
+  <div class="panel-head" style="margin-top:4px"><h2>Room builder</h2><span id="roomDimsTxt">8 × 6 m</span></div>
+  <p class="hint">Set exact size, height, walls, window &amp; door. Drag sliders or type a value.</p>
+  <div id="roomCfg">
+    <label class="lbl">Width (left–right) <span class="val" id="vW">8.0 m</span></label>
+    <div class="numrow"><input type="range" id="rW" min="3" max="20" step="0.1" value="8"><input type="number" id="nW" min="3" max="20" step="0.1" value="8"></div>
+    <label class="lbl">Depth (front–back) <span class="val" id="vD">6.0 m</span></label>
+    <div class="numrow"><input type="range" id="rD" min="3" max="20" step="0.1" value="6"><input type="number" id="nD" min="3" max="20" step="0.1" value="6"></div>
+    <label class="lbl">Ceiling height <span class="val" id="vH">2.8 m</span></label>
+    <div class="numrow"><input type="range" id="rH" min="2.2" max="4.5" step="0.05" value="2.8"><input type="number" id="nH" min="2.2" max="4.5" step="0.05" value="2.8"></div>
+    <label class="lbl">🧱 Walls — tap a wall to cycle it</label>
+    <div class="hint" style="margin:2px 0 6px">Show (full) → Low parapet → Hidden (no wall). The room always has <b>4 walls</b>; hide the front/right to see inside while orbiting.</div>
+    <div id="wallToggles" class="wall-grid"></div>
+    <div class="row" style="margin:8px 0 0">
+      <button id="wallsAllShow">Show all 4 walls</button>
+      <button id="wallsOpenView">Open dollhouse view</button>
+    </div>
+    <div class="row" style="margin:0">
+      <button id="wallsHideFront">Hide front + right</button>
+      <button id="tglAutoHide" class="on">Auto-hide near walls: on</button>
+    </div>
+    <p class="hint" style="margin:4px 0 0">Auto-hide: in Orbit, walls between the camera and the room fade out automatically so you never lose sight inside. Turn it off to keep solid walls.</p>
+    <label class="lbl">Wall to paint</label>
+    <div class="chips" id="paintTarget">
+      <button data-pt="all" class="chip on">All walls</button>
+      <button data-pt="back" class="chip">Back</button>
+      <button data-pt="left" class="chip">Left</button>
+      <button data-pt="front" class="chip">Front</button>
+      <button data-pt="right" class="chip">Right</button>
+    </div>
+    <label class="lbl">Wall finish</label>
+    <div class="chips" id="wallFinish">
+      <button data-wf="plain" class="chip on">Plain</button>
+      <button data-wf="stripes" class="chip">Stripes</button>
+      <button data-wf="panel" class="chip">Panelling</button>
+      <button data-wf="brick" class="chip">Brick</button>
+    </div>
+    <label class="lbl">⬆️ Ceiling design</label>
+    <div class="chips" id="ceilChips">
+      <button data-ceil="off" class="chip on">Open</button>
+      <button data-ceil="plain" class="chip">Plain</button>
+      <button data-ceil="tray" class="chip">Tray</button>
+      <button data-ceil="coffered" class="chip">Coffered</button>
+      <button data-ceil="beamed" class="chip">Beamed</button>
+      <button data-ceil="cove" class="chip">Cove LED</button>
+    </div>
+    <label class="lbl">💡 Ceiling light style</label>
+    <div class="chips" id="ceilLightChips">
+      <button data-cl="disc" class="chip on">Disc</button>
+      <button data-cl="dome" class="chip">Dome</button>
+      <button data-cl="pendant" class="chip">Pendant</button>
+      <button data-cl="chandelier" class="chip">Chandelier</button>
+      <button data-cl="spots" class="chip">Spotlights</button>
+      <button data-cl="none" class="chip">None</button>
+    </div>
+    <label class="lbl">🌀 Ceiling fan <span class="val" id="vFan">off</span></label>
+    <div class="chips" id="fanChips">
+      <button data-fan="0" class="chip on">Off</button>
+      <button data-fan="1" class="chip">Low</button>
+      <button data-fan="2" class="chip">Medium</button>
+      <button data-fan="3" class="chip">High</button>
+    </div>
+    <div class="row" style="margin:8px 0 0">
+      <button id="tglFanLight">Fan light: off</button>
+      <button id="tglSkirt" class="on">Skirting: on</button>
+    </div>
+    <div class="row" style="margin:0"><button id="btnPeekCeiling">👀 View ceiling from inside</button></div>
+    <label class="lbl">🪟 Window — drag it right on the wall in 3D!</label>
+    <div class="hint" style="margin:2px 0 6px">Grab the window in the 3D view and slide it along its wall, or use these controls. Drag its corner handles to resize.</div>
+    <div class="chips" id="winChips">
+      <button data-w="back" class="chip on">Back wall</button>
+      <button data-w="front" class="chip">Front wall</button>
+      <button data-w="left" class="chip">Left wall</button>
+      <button data-w="right" class="chip">Right wall</button>
+      <button data-w="off" class="chip">No window</button>
+    </div>
+    <label class="lbl">Window style</label>
+    <div class="chips" id="winStyleChips">
+      <button data-ws="picture" class="chip on">Picture</button>
+      <button data-ws="bay" class="chip">Bay window</button>
+      <button data-ws="floor" class="chip">Floor-to-ceiling</button>
+      <button data-ws="double" class="chip">Double casement</button>
+    </div>
+    <label class="lbl">Window width <span class="val" id="vWinW">2.6 m</span></label>
+    <input type="range" id="rWinW" min="0.6" max="10" step="0.1" value="2.6">
+    <label class="lbl">Window height <span class="val" id="vWinH">1.5 m</span></label>
+    <input type="range" id="rWinH" min="0.4" max="3.2" step="0.1" value="1.5">
+    <label class="lbl">Window position along wall <span class="val" id="vWinP">50%</span></label>
+    <input type="range" id="rWinP" min="3" max="97" step="1" value="50">
+    <label class="lbl">Window sill height (top of window from floor) <span class="val" id="vWinY">2.35 m</span></label>
+    <input type="range" id="rWinY" min="0.4" max="4" step="0.05" value="2.35">
+    <div class="row" style="margin:8px 0 0"><button id="winCurtains">Curtains: off</button><button id="winBlinds">Blinds: off</button></div>
+    <label class="lbl">🚪 Door</label>
+    <div class="chips" id="doorChips">
+      <button data-dr="front" class="chip on">Front</button>
+      <button data-dr="right" class="chip">Right</button>
+      <button data-dr="back" class="chip">Back</button>
+      <button data-dr="left" class="chip">Left</button>
+      <button data-dr="off" class="chip">None</button>
+    </div>
+    <div class="row" style="margin:8px 0 0"><button id="doorOpenBtn">Door: closed</button></div>
+    
+    <label class="lbl">🖼️ Wall frames &amp; art — drag them on the wall in 3D</label>
+    <div class="hint" style="margin:2px 0 6px">Add a frame, then grab it in the room and slide it anywhere on its wall. Upload your own picture or search the web for one.</div>
+    <div class="numrow"><input type="search" id="frameSearch" placeholder="Search web art e.g. “abstract painting”…"><button id="btnFrameSearch" class="mini-btn">Search</button></div>
+    <div id="frameResults" class="web-results"></div>
+    <label class="upbtn" for="framePhoto" style="margin-top:8px">📸 Use my photo in a frame <span id="framePhotoName"></span></label>
+    <input id="framePhoto" type="file" accept="image/*" hidden>
+    <div class="numrow" style="margin-top:8px"><input type="url" id="frameUrl" placeholder="…or paste an image URL"><button id="btnFrameUrl" class="mini-btn">Use</button></div>
+    <button id="btnAddFrame" class="upbtn" style="margin-top:8px;border-style:solid">＋ Add a frame</button>
+    <div id="frameList"></div>
+    <p class="hint" style="margin-top:6px">Each frame: pick its wall, size (S/M/L/XL), frame colour and height below — or just drag it in 3D.</p>
+    <label class="lbl">Saved designs</label>
+    <div class="numrow">
+      <input type="text" id="slotName" placeholder="Name this design…" maxlength="24">
+      <button id="btnSaveSlot" class="mini-btn">Save</button>
+    </div>
+    <div id="slotList"></div>
+    <p class="hint" style="margin-top:8px">Tip: Front/Right start as low parapets so you can see in. Turn them full-height for a walk-inside room — the camera still orbits above.</p>
+  </div>
+  <div class="panel-head" style="margin-top:14px"><h2>Room finish</h2></div>
+  <label class="lbl">Wall colour</label>
+  <div class="swatches" id="wallSwatches"></div>
+  <label class="lbl">Floor</label>
+  <div class="chips" id="floorChips">
+    <button data-floor="oak" class="chip on">Oak planks</button>
+    <button data-floor="walnut" class="chip">Walnut</button>
+    <button data-floor="herringbone" class="chip">Herringbone</button>
+    <button data-floor="marble" class="chip">Marble</button>
+    <button data-floor="concrete" class="chip">Concrete</button>
+  </div>
+  <label class="lbl">Time of day</label>
+  <div class="chips" id="lightChips">
+    <button data-light="day" class="chip on">☀ Day</button>
+    <button data-light="dusk" class="chip">🌇 Dusk</button>
+    <button data-light="night" class="chip">🌙 Night</button>
+  </div>
+  <div class="estimate">
+    <span>Estimated budget</span>
+    <strong id="totalPrice">$0</strong>
+    <small>Saved design restores on reload</small>
+  </div>
+</aside>
+
+<!-- Right inspector -->
+<aside id="inspector" class="panel hidden">
+  <div class="panel-head"><h2 id="inspName">Piece</h2><button id="inspClose" class="x" aria-label="Close">✕</button></div>
+  <div id="inspBody"></div>
+</aside>
+
+<!-- Bottom camera bar -->
+<nav id="camerabar">
+  <div class="seg" id="camSeg">
+    <button data-cam="orbit" class="on"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 3v4"/><path d="M3.6 14.4 7.2 12"/><path d="M20.4 14.4 16.8 12"/></svg>Orbit</button>
+    <button data-cam="top"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.4"/><path d="M3.5 9.5h17M9.5 3.5v17"/></svg>Plan</button>
+    <button data-cam="walk"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4.6" r="1.9"/><path d="m10.6 21 1.6-5.2-2.4-2.2.9-4.4 3.4-1.6 2.3 3.4 2.6 1"/><path d="m12.2 15.8-3 2.4"/></svg>Walk</button>
+  </div>
+  <div class="seg tools">
+    <button id="btnSnap" class="on" title="Snap to 25 cm grid">🧲 Snap</button>
+    <button id="btnDims" class="on" title="Show dimension lines">📏 Measures</button>
+    <button id="btnGrid" title="Show 0.5 m floor grid">▦ Grid</button>
+    <button id="btnPlan2d" class="on" title="2D floor plan">🗺 Plan</button>
+    <button id="btnResetCam">⌖ Reset</button>
+    <button id="btnClear" class="danger">Clear</button>
+  </div>
+  <button id="btnTools" class="tbtn" title="Snap, measures, grid, clear"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>Tools</button>
+</nav>
+
+<div id="plan2d" class="panel"><div class="panel-head"><h2>Floor plan</h2><span id="planDims">8 × 6 m</span></div><canvas id="planCanvas" width="220" height="165"></canvas><p class="hint" style="margin:4px 0 0">Click a piece in the plan to select it.</p></div>
+<nav id="mobileNav">
+  <button data-tab="catalog" class="on"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg><span>Items</span></button>
+  <button data-tab="room"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9.2L12 4l8 5.2V20"/><path d="M9.5 20v-5.5h5V20"/></svg><span>Room</span></button>
+  <button data-tab="select"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5v9.2M9 13.7l6.4 1.6a2 2 0 0 1 1.5 1.9v1.3a3 3 0 0 1-3 3h-2.6a4 4 0 0 1-2.9-1.2l-3.6-3.8a1.7 1.7 0 0 1 2.4-2.4L9 15.5"/><path d="M13 6.2v6.8"/><path d="M16.6 7.4v6.1"/></svg><span>Select</span></button>
+  <button data-tab="view"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 20 7.6v8.8L12 20.8 4 16.4V7.6z"/><path d="M4 7.6l8 4.4 8-4.4M12 12v8.8"/></svg><span>View</span></button>
+</nav>
+<div id="selBar" class="hidden">
+  <span id="selName">Piece</span>
+  <button id="selRotL" title="Rotate left 45°">↺</button>
+  <button id="selRotR" title="Rotate right 45°">↻</button>
+  <button id="selDup" title="Duplicate">⧉</button>
+  <button id="selMore" title="More options">✎ Edit</button>
+  <button id="selDel" class="danger" title="Delete">🗑</button>
+</div>
+<div id="walkPad" class="hidden">
+  <div id="joyBase"><div id="joyKnob"></div></div>
+  <div id="walkLookHint">◐ drag the view to look around 360°</div>
+  <button id="walkExitBtn">✕ Exit walk</button>
+</div>
+<div id="actionsSheet" class="hidden">
+  <div class="sheet-card">
+    <div class="sheet-grab"></div>
+    <div class="panel-head"><h2>Project</h2><button id="sheetClose" class="x" aria-label="Close">✕</button></div>
+    <label class="lbl">Room size</label>
+    <select id="sheetRoomSize">
+      <option value="studio">Studio · 6 × 4.5 m</option>
+      <option value="living">Living room · 8 × 6 m</option>
+      <option value="loft">Loft · 10 × 7.5 m</option>
+      <option value="custom">📐 Custom size…</option>
+    </select>
+    <label class="lbl">Styled room preset</label>
+    <select id="sheetPreset">
+      <option value="">Choose a preset…</option>
+      <option value="grand">🏛 The Grand Salon · signature</option>
+      <option value="modern">Modern Living</option>
+      <option value="cozy">Cozy Reading Corner</option>
+      <option value="bedroom">Serene Bedroom</option>
+      <option value="scandi">Scandinavian</option>
+      <option value="luxury">Luxury Lounge</option>
+      <option value="office">Home Office</option>
+    </select>
+    <div class="sheet-grid">
+      <button id="sheetRoom">📐 Room builder</button>
+      <button id="sheetSave">💾 Save</button>
+      <button id="sheetSnap">📸 Snapshot</button>
+      <button id="sheetShare">🔗 Share design</button>
+      <button id="sheetExport">⬇ Export file</button>
+      <label for="sheetImport" class="sheet-import">⬆ Import file</label>
+      <input id="sheetImport" type="file" accept=".json,application/json" hidden>
+    </div>
+  </div>
+</div>
+<div id="shareModal" class="hidden">
+  <div class="share-card panel">
+    <div class="panel-head"><h2>Share this design</h2><button id="shareClose" class="x" aria-label="Close">✕</button></div>
+    <p class="hint">Anyone with this link opens your exact room — walls, window, furniture and custom items.</p>
+    <div id="shareQR"></div>
+    <label class="lbl">Share link</label>
+    <div class="numrow"><input type="text" id="shareLink" readonly><button id="btnCopyLink" class="mini-btn">Copy</button></div>
+    <div class="row"><button id="shareNative">📤 Share…</button><button id="shareSnapshot">📸 Save snapshot</button></div>
+    <div class="row"><button id="shareExport">⬇ Download design file</button></div>
+    <p class="hint" style="margin:4px 0 0">No account needed. The link carries the whole design inside it.</p>
+  </div>
+</div>
+<div id="walkHelp" class="hidden">🚶 <b>W A S D</b> to move · drag / arrows to look 360° · WASD or joystick to move · <b>Shift</b> to hurry · press <b>Orbit</b> to exit</div>
+<div id="toast"></div>
+<div id="fallback" class="panel hidden"><h2>3D could not start</h2><p>This studio needs WebGL. Try a recent browser with hardware acceleration enabled, then reload.</p><button onclick="location.reload()">Reload</button></div>
+
+<script src="vendor/qrcode.min.js"></script>
+<script type="module" src="app.js" onerror="document.getElementById('fallback').classList.remove('hidden')"></script>
+</body>
+</html>

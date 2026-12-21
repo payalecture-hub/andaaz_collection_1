@@ -1,0 +1,154 @@
+/* ============================================================
+   Atelier — Instagram reel overlay
+   Injected into the live studio page by video/capture.mjs.
+   All sizes are CSS px on a 405 × 720 stage (rendered at 4K).
+   ============================================================ */
+
+:root{
+  --rl-gold:#d3b483;
+  --rl-ink:#f7f4ee;
+}
+
+html,body{background:#07070a!important}
+
+/* hide the app chrome for cinematic shots */
+body.reel-cinema #topbar,
+body.reel-cinema #camerabar,
+body.reel-cinema #mobileNav,
+body.reel-cinema #catalog,
+body.reel-cinema #inspector,
+body.reel-cinema #plan2d,
+body.reel-cinema #toast,
+body.reel-cinema #selBar,
+body.reel-cinema #actionsSheet{display:none!important}
+
+/* the canvas is the film plate: no cursor, no grab hints */
+body.reel #scene{cursor:default}
+
+#reel{
+  position:fixed; inset:0; z-index:9000; pointer-events:none;
+  font-family:"Inter",-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+  color:var(--rl-ink); overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- scrims ---------- */
+#rlScrimBottom{
+  position:absolute; left:0; right:0; bottom:0; height:52%;
+  background:linear-gradient(to top,
+    rgba(6,6,8,.94) 0%,
+    rgba(6,6,8,.78) 22%,
+    rgba(6,6,8,.42) 48%,
+    rgba(6,6,8,.12) 74%,
+    rgba(6,6,8,0) 100%);
+  opacity:0;
+}
+#rlScrimTop{
+  position:absolute; left:0; right:0; top:0; height:26%;
+  background:linear-gradient(to bottom,
+    rgba(6,6,8,.86) 0%,
+    rgba(6,6,8,.42) 52%,
+    rgba(6,6,8,0) 100%);
+  opacity:0;
+}
+
+/* ---------- brand tag ---------- */
+#rlBrand{
+  position:absolute; left:22px; top:24px;
+  display:flex; align-items:center; gap:9px; opacity:0;
+}
+#rlBrand i{
+  width:6px; height:6px; border-radius:50%; background:var(--rl-gold);
+  box-shadow:0 0 12px rgba(211,180,131,.9), 0 0 3px rgba(255,255,255,.7);
+  display:block;
+}
+#rlBrand b{
+  font-size:8.6px; font-weight:600; letter-spacing:.3em; text-transform:uppercase;
+  color:rgba(255,255,255,.9); text-shadow:0 1px 12px rgba(0,0,0,.6);
+}
+
+/* ---------- copy block ---------- */
+#rlBlock{
+  position:absolute; left:23px; right:23px; bottom:58px;
+  opacity:0; will-change:transform,opacity;
+}
+#rlBlock.rl-top{bottom:auto; top:74px}
+#rlRule{
+  width:26px; height:2px; border-radius:2px; background:var(--rl-gold);
+  margin-bottom:13px; transform-origin:left center;
+}
+#rlKicker{
+  font-size:9px; font-weight:650; letter-spacing:.26em; text-transform:uppercase;
+  color:var(--rl-gold); margin-bottom:11px;
+  text-shadow:0 1px 14px rgba(0,0,0,.5);
+}
+.rl-line{
+  display:block;
+  font-size:32px; font-weight:600; letter-spacing:-.032em; line-height:1.09;
+  text-shadow:0 2px 26px rgba(0,0,0,.45), 0 1px 3px rgba(0,0,0,.3);
+  will-change:transform,opacity;
+}
+#rlSub{
+  margin-top:12px; font-size:11.6px; line-height:1.5; font-weight:450;
+  letter-spacing:.005em; color:rgba(255,255,255,.64);
+  text-shadow:0 1px 14px rgba(0,0,0,.5);
+}
+
+/* ---------- end card ---------- */
+#rlEnd{
+  position:absolute; inset:0; opacity:0;
+  background:radial-gradient(125% 78% at 50% 26%, #191920 0%, #0d0d11 46%, #060608 100%);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding:0 40px;
+}
+#rlEnd .mark{
+  width:44px; height:44px; border-radius:13px; margin-bottom:26px;
+  display:grid; place-items:center;
+  background:linear-gradient(160deg,#34343c,#0c0c0f 72%);
+  border:1px solid rgba(211,180,131,.42);
+  box-shadow:0 18px 44px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.14);
+  font-size:17px; font-weight:600; color:#f2e9d8;
+}
+#rlEnd .word{
+  font-size:23px; font-weight:500; letter-spacing:.44em; padding-left:.44em;
+  color:#f8f4ec;
+}
+#rlEnd .kicker{
+  margin-top:13px; font-size:7.8px; letter-spacing:.34em; font-weight:600;
+  text-transform:uppercase; color:rgba(211,180,131,.92);
+}
+#rlEnd .rule{
+  width:34px; height:1px; background:rgba(211,180,131,.55); margin:26px 0 20px;
+}
+#rlEnd .tag{
+  font-size:15.5px; font-weight:500; letter-spacing:-.015em; color:rgba(247,244,238,.9);
+}
+#rlEnd .cta{
+  margin-top:22px; display:inline-flex; align-items:center; gap:7px;
+  padding:9px 16px; border-radius:999px;
+  border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.06);
+  font-size:9.5px; font-weight:600; letter-spacing:.14em; text-transform:uppercase;
+  color:rgba(255,255,255,.82);
+}
+
+/* lift the product's own share sheet so the headline can sit underneath it */
+body.reel #shareModal{align-items:flex-start!important}
+body.reel #shareModal .share-card{transform:translateY(72px)}
+
+/* ---------- the "in your pocket" beat: a compact library sheet ---------- */
+body.reel-items #camerabar{display:none!important}
+body.reel-items #catalog{
+  top:auto!important; bottom:calc(720px - 641px)!important;
+  max-height:206px!important; padding:13px 14px!important;
+  border-radius:20px!important;
+}
+body.reel-items #catalog .panel-head:first-child{display:none!important}
+body.reel-items #catalogGrid{grid-template-columns:repeat(3,1fr)!important}
+body.reel-items #rlScrimTop{height:34%!important}
+body.reel-items #rlBlock{top:44px!important}
+body.reel-items .rl-line{font-size:29px}
+body.reel-items #rlSub{font-size:11px;margin-top:9px}
+
+body.reel-items #topbar{display:none!important}
+body.reel-items #rlBlock{top:46px!important}

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Seller Console · Andaaz Collection</title>
+  <meta name="description" content="Seller console for Andaaz Collection — manage products, prices and stock.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0d0d0d">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0d0d'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-weight='700' font-size='38' text-anchor='middle' fill='%23fff'%3EA%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/asul-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/anybody-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="seller.css">
+</head>
+<body class="sl-body">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="s-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></symbol>
+  <symbol id="s-box" viewBox="0 0 24 24"><path d="M3.5 8l8.5-4.5L20.5 8v8L12 20.5 3.5 16z"/><path d="M3.5 8l8.5 4.5L20.5 8M12 12.5v8"/></symbol>
+  <symbol id="s-stock" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="s-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/></symbol>
+  <symbol id="s-logout" viewBox="0 0 24 24"><path d="M9.5 4H5v16h4.5M14 8l4 4-4 4M18 12H9"/></symbol>
+  <symbol id="s-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="s-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="s-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></symbol>
+  <symbol id="s-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
+  <symbol id="s-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></symbol>
+  <symbol id="s-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="s-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="s-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="s-alert" viewBox="0 0 24 24"><path d="M12 3.5L2.5 20h19z"/><path d="M12 9.5v4.5M12 17h.01"/></symbol>
+  <symbol id="s-image" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M3.5 17l5-4.5 4 3.5 3-2.5 5 4.5"/></symbol>
+  <symbol id="s-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3.5h16V16"/></symbol>
+  <symbol id="s-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 16v3.5h16V16"/></symbol>
+  <symbol id="s-refresh" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.2L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.2L4 15M4 20v-5h5"/></symbol>
+  <symbol id="s-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v5.5c0 5-3.4 8.4-8 9.5-4.6-1.1-8-4.5-8-9.5V6z"/><path d="M8.5 12l2.4 2.4 4.6-4.8"/></symbol>
+  <symbol id="s-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="s-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2.5"/></symbol>
+  <symbol id="s-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/></symbol>
+  <symbol id="s-arrow-r" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="s-arrow-l" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="s-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></symbol>
+</svg>
+
+<div id="slBoot" class="sl-boot"><span class="sl-boot-top">ANDAAZ</span><span class="sl-boot-bot">SELLER CONSOLE</span></div>
+
+<!-- ============ auth ============ -->
+<section class="sl-auth" id="slAuth" hidden aria-label="Seller sign in"></section>
+
+<!-- ============ console shell ============ -->
+<div class="sl-shell" id="slShell" hidden>
+  <aside class="sl-side" id="slSide" aria-label="Seller navigation"></aside>
+  <div class="sl-main">
+    <header class="sl-top" id="slTop"></header>
+    <main class="sl-view" id="slView" tabindex="-1"></main>
+  </div>
+  <nav class="sl-tabbar" id="slTabbar" aria-label="Seller sections"></nav>
+</div>
+
+<div class="sl-modal" id="slModal" hidden></div>
+<div class="sl-toasts" id="slToasts" aria-live="polite"></div>
+<input type="file" id="slFileImport" accept=".js,.json,application/json,text/javascript" hidden>
+
+<script src="config.js"></script>
+<script src="data/catalog.js"></script>
+<script src="js/seller-store.js"></script>
+<script src="js/seller-app.js"></script>
+</body>
+</html>

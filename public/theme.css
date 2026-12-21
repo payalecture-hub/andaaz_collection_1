@@ -1,0 +1,46 @@
+/* Looks. Choose one in game/level.js with look: "meadow". Each look styles the 3D scene (sky, sun,
+   fog, surface colours, edge roundness) and the menus (font, corners). Copy a block to add one.
+   --sun-at: height and compass turn in degrees. --fog: start and end distance. */
+:root {
+  color-scheme: light; --display: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --weight: 800; --caps: none; --radius: 24px; --bevel: 0.3; --stars: 0;
+  --sky: #2f86e8; --haze: #d2eff8; --sun: #fff0d4; --sun-at: 50 48; --light: 2.1; --fog: 26 120;
+  --ground: #8ad66c; --earth: #c98f62; --stone: #c3cad6; --wood: #dba25c; --leaf: #4dba76;
+  --accent: #ffb21f; --player: #ff7a59; --danger: #f2452f;
+}
+[data-look="dusk"] {
+  color-scheme: dark; --display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --weight: 700; --radius: 14px; --stars: 160;
+  --sky: #2b2a5e; --haze: #f29a7c; --sun: #ffb489; --sun-at: 15 -124; --light: 3;
+  --ground: #6fbf7d; --earth: #a8705f; --stone: #b3adc9; --wood: #c98a5a; --leaf: #3f9f7a;
+  --accent: #ffc94a; --player: #ff8466; --danger: #ff5a4a;
+}
+[data-look="frost"] {
+  --display: "Avenir Next", Avenir, "Century Gothic", "Segoe UI", sans-serif;
+  --weight: 600; --caps: uppercase; --radius: 6px; --bevel: 0.18;
+  --sky: #4f9fe6; --haze: #e6f4fb; --sun: #fff8ee; --sun-at: 34 140; --light: 2;
+  --ground: #f4f9ff; --earth: #8fa6c4; --stone: #c9d6e8; --wood: #c79a72; --leaf: #3f8f86;
+  --accent: #ff5f8f; --player: #3f6fd8; --danger: #e8433a;
+}
+[data-look="candy"] {
+  --display: "Arial Black", "Arial Rounded MT Bold", Impact, system-ui, sans-serif;
+  --weight: 900; --radius: 34px; --bevel: 0.5; --line: var(--ink); --border: 3px; --shadow: 0 6px 0 var(--ink);
+  --sky: #47b8f5; --haze: #ffe1ef; --sun: #fff6e0; --sun-at: 58 20; --light: 2.2; --fog: 30 130;
+  --ground: #ff9ecb; --earth: #fff0d2; --stone: #8fe3da; --wood: #ffd166; --leaf: #6fdc9a;
+  --accent: #ffe14d; --player: #7a5cff; --danger: #ff3355;
+}
+[data-look="neon"] {
+  color-scheme: dark; --display: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --weight: 700; --caps: uppercase; --radius: 2px; --bevel: 0.06; --stars: 320;
+  --line: var(--accent); --shadow: 0 0 26px -4px var(--accent); --glass: rgb(12 8 34 / 0.86);
+  --sky: #07051a; --haze: #2a1560; --sun: #c9b8ff; --sun-at: 42 -30; --light: 2.6; --fog: 22 95;
+  --ground: #2c3fb0; --earth: #151a4d; --stone: #5b4bc4; --wood: #b23bd6; --leaf: #1fd6a8;
+  --accent: #35f5c5; --player: #ff4fd8; --danger: #ff3b5c;
+}
+[data-look="canyon"] {
+  --display: Rockwell, "Rockwell Nova", "Roboto Slab", "Courier New", serif;
+  --weight: 700; --caps: uppercase; --radius: 8px; --bevel: 0.14;
+  --sky: #3a93cf; --haze: #f7dfb6; --sun: #ffe0ad; --sun-at: 38 -60; --light: 2.5; --fog: 30 140;
+  --ground: #ecbd78; --earth: #b9583a; --stone: #dba57c; --wood: #a5683a; --leaf: #6b9a55;
+  --accent: #17bfae; --player: #284a9c; --danger: #d42a3f;
+}
