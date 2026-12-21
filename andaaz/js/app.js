@@ -49,6 +49,9 @@
       title = p ? p.title : 'Product not found'; if (p) desc = `${p.title} — ${AZ.fmt(p.price)} at ${CFG.brand}.`;
     } else if (seg[0] === 'wishlist') {
       html = AZ.wishlistView(); title = 'Wishlist';
+    } else if (seg[0] === 'track') {
+      html = AZ.trackView(query.get('id'), query.get('phone')); after = () => AZ.afterTrack();
+      title = 'Track order';
     } else if (seg[0] === 'page' && seg[1]) {
       const docs = AZ.docsHTML();
       html = AZ.pageView(seg[1], docs);

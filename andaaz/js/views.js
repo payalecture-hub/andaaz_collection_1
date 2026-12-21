@@ -413,9 +413,89 @@
     </div></div>`;
   }
 
+  /* ---------- order tracking ---------- */
+  const TRACK_STEPS = ['pending','confirmed','processing','shipped','delivered'];
+  const TRACK_LABELS = { pending:'Order placed', confirmed:'Order confirmed', processing:'Being packed', shipped:'Out for delivery', delivered:'Delivered' };
+  const TRACK_DESC = {
+    pending: 'We\'ve received your order and will confirm it on WhatsApp shortly.',
+    confirmed: 'Your order is confirmed! We\'re getting it ready.',
+    processing: 'Your order is being packed and will ship soon.',
+    shipped: 'Your order is on its way! Delivery in 1–3 days.',
+    delivered: 'Your order has been delivered. Enjoy!',
+    cancelled: 'This order was cancelled. Contact us on WhatsApp if you have questions.',
+  };
+  function trackView(id, phone) {
+    const preloaded = id && phone;
+    return `<div class="wrap page">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Home</a><i>/</i><b>Track order</b></nav>
+      <div class="track-wrap">
+        <h1 class="track-title">Track your order</h1>
+        <p class="track-sub">Enter your order ID and the phone number you used at checkout.</p>
+        <form id="trackForm" class="track-form">
+          <div class="track-fields">
+            <input id="trackId" type="text" inputmode="numeric" placeholder="Order ID (e.g. 42)" value="${esc(id||'')}" required>
+            <input id="trackPhone" type="tel" placeholder="Phone number" value="${esc(phone||'')}" required>
+          </div>
+          <button class="btn btn-ink" type="submit" id="trackBtn">Track order</button>
+        </form>
+        <div id="trackResult"></div>
+      </div>
+    </div>`;
+  }
+  function renderTrackResult(order) {
+    const items = Array.isArray(order.items) ? order.items : JSON.parse(order.items||'[]');
+    const stepIdx = TRACK_STEPS.indexOf(order.status);
+    const cancelled = order.status === 'cancelled';
+    const stepsHTML = cancelled ? `<div class="track-cancelled">❌ Order cancelled</div>` : `
+      <div class="track-steps">
+        ${TRACK_STEPS.map((s,i) => `
+          <div class="track-step${i <= stepIdx ? ' done' : ''}${i === stepIdx ? ' active' : ''}">
+            <div class="track-dot"><span>${i < stepIdx ? '✓' : i === stepIdx ? '●' : ''}</span></div>
+            <div class="track-step-label">${TRACK_LABELS[s]}</div>
+          </div>`).join('')}
+      </div>`;
+    return `
+      <div class="track-card">
+        <div class="track-card-head">
+          <div>
+            <div class="track-order-id">Order #${esc(order.id)}</div>
+            <div class="track-order-date">${new Date(order.created_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</div>
+          </div>
+          <span class="badge badge-${esc(order.status)}">${esc(order.status)}</span>
+        </div>
+        <div class="track-status-desc">${esc(TRACK_DESC[order.status]||'')}</div>
+        ${stepsHTML}
+        <div class="track-items">
+          ${items.map(i=>`<div class="track-item"><span>${esc(i.title||i.handle)}</span><span style="color:var(--muted)">Size ${esc(i.size)} × ${esc(i.qty)}</span><span>₹${Number((i.price||0)*(i.qty||1)).toLocaleString('en-IN')}</span></div>`).join('')}
+          <div class="track-item track-total"><span><b>Total</b></span><span></span><span><b>₹${Number(order.total_amount||0).toLocaleString('en-IN')}</b></span></div>
+        </div>
+        <a class="btn btn-out" href="${esc(AZ.waLink ? AZ.waLink(`Hi! I have a question about order #${order.id}.`) : '#')}" target="_blank" rel="noopener" style="margin-top:16px;width:100%;justify-content:center">${icon('wa')}Contact us about this order</a>
+      </div>`;
+  }
+  function afterTrack() {
+    const form = $('#trackForm'); if (!form) return;
+    // Auto-load if URL had params
+    const id = $('#trackId').value.trim(), phone = $('#trackPhone').value.trim();
+    if (id && phone) doTrack(id, phone);
+    form.addEventListener('submit', (e) => { e.preventDefault(); doTrack($('#trackId').value.trim(), $('#trackPhone').value.trim()); });
+  }
+  async function doTrack(id, phone) {
+    const btn = $('#trackBtn'), res = $('#trackResult'); if (!btn||!res) return;
+    btn.disabled = true; btn.textContent = 'Looking up…';
+    res.innerHTML = '';
+    try {
+      const r = await fetch(`/api/track?id=${encodeURIComponent(id)}&phone=${encodeURIComponent(phone)}`);
+      const data = await r.json();
+      if (!r.ok) { res.innerHTML = `<div class="track-error">${esc(data.error||'Not found')}</div>`; }
+      else { res.innerHTML = renderTrackResult(data); }
+    } catch(e) { res.innerHTML = `<div class="track-error">Could not connect. Please try again.</div>`; }
+    btn.disabled = false; btn.textContent = 'Track order';
+  }
+
   Object.assign(AZ, {
     collectionView, afterCollection, productView, afterProduct, pdpSetImg, pdpSetSize, pdpSetQty, pdpAdd, pdpSticky,
     wishlistView, pageView, notFoundView, docsHTML, SORTS, clearAppHandlers,
+    trackView, afterTrack,
   });
   AZ.colState = col;
   AZ.related = related;

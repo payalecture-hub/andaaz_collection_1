@@ -116,6 +116,7 @@
           <h4>Help</h4>
           <ul class="ftr-links">
             <li><a href="#/wishlist">Wishlist</a></li>
+            <li><a href="#/track">Track your order</a></li>
             <li><a href="#/page/size-guide">Size guide</a></li>
             <li><a href="#/page/shipping">Shipping &amp; COD</a></li>
             <li><a href="#/page/returns">Returns &amp; exchange</a></li>

@@ -156,7 +156,7 @@
       if (AZ.saveBag) AZ.saveBag();
       if (AZ.onBagChange) AZ.onBagChange();
       if (AZ.renderBag) AZ.renderBag();
-      renderConfirm(data.order_id, name);
+      renderConfirm(data.order_id, name, phone);
     } catch (err) {
       btn.disabled = false;
       btn.textContent = btn.textContent.replace('Placing order…', 'Confirm order');
@@ -165,7 +165,7 @@
     }
   }
 
-  function renderConfirm(orderId, name) {
+  function renderConfirm(orderId, name, phone) {
     document.getElementById('coTitle').textContent = 'Order placed!';
     document.getElementById('coBody').innerHTML = `
       <div class="co-confirm">
@@ -173,10 +173,13 @@
         <h2>Thank you, ${esc(name.split(' ')[0])}!</h2>
         <p>Your order <b>#${orderId}</b> has been received.</p>
         <p>We will confirm it on WhatsApp at ${esc(AZ.CFG.phone || '+91 84216 16883')} within minutes.</p>
-        <a class="btn btn-ink" href="${esc(AZ.waLink ? AZ.waLink(`Hi! I just placed order #${orderId} on your website. Please confirm.`) : '#')}" target="_blank" rel="noopener">
+        <a class="btn btn-ink" href="#/track?id=${orderId}&phone=${encodeURIComponent(phone)}" onclick="document.getElementById('checkoutModal').hidden=true;document.body.classList.remove('co-open')">
+          Track my order
+        </a>
+        <a class="btn btn-out" href="${esc(AZ.waLink ? AZ.waLink(`Hi! I just placed order #${orderId} on your website. Please confirm.`) : '#')}" target="_blank" rel="noopener" style="margin-top:8px">
           Chat on WhatsApp
         </a>
-        <button class="btn btn-out" style="margin-top:10px" onclick="document.getElementById('checkoutModal').hidden=true;document.body.classList.remove('co-open')">Continue shopping</button>
+        <button class="btn btn-out" style="margin-top:8px" onclick="document.getElementById('checkoutModal').hidden=true;document.body.classList.remove('co-open')">Continue shopping</button>
       </div>`;
   }
 
