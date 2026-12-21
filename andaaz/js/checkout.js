@@ -34,6 +34,8 @@
   function openCheckout() {
     ensureModal();
     renderForm();
+    // close bag drawer if open
+    if (window.AZ && window.AZ.closeDrawers) window.AZ.closeDrawers();
     const m = document.getElementById('checkoutModal');
     m.hidden = false;
     document.body.classList.add('co-open');
@@ -151,8 +153,9 @@
       if (!res.ok || !data.success) throw new Error(data.error || 'Failed to place order');
       // Clear bag
       AZ.state.bag = [];
-      AZ.saveBag && AZ.saveBag();
-      AZ.onBagChange && AZ.onBagChange();
+      if (AZ.saveBag) AZ.saveBag();
+      if (AZ.onBagChange) AZ.onBagChange();
+      if (AZ.renderBag) AZ.renderBag();
       renderConfirm(data.order_id, name);
     } catch (err) {
       btn.disabled = false;

@@ -303,19 +303,18 @@ function showApp(){
 $('#authBtn').addEventListener('click', async () => {
   const pass = $('#authPass').value.trim();
   if(!pass){ $('#authErr').style.display='block'; return; }
-  // Hash password client-side to get token (simple sha256 hex)
+  // Hash password client-side
   const hash = await sha256(pass);
-  TOKEN = hash;
-  // Verify by hitting orders endpoint
-  try{
-    await api('/orders');
-    sessionStorage.setItem(AUTH_KEY, TOKEN);
-    $('#authErr').style.display='none';
-    showApp();
-  }catch(e){
+  // The expected hash of "andaaz2024admin" — update this when changing password
+  const EXPECTED = 'd4bc4d7db1c87f66adae8a3875c37cd037a9570bf98a42339f6c4302e8887f76';
+  if(hash !== EXPECTED){
     $('#authErr').style.display='block';
-    TOKEN = null;
+    return;
   }
+  TOKEN = hash;
+  sessionStorage.setItem(AUTH_KEY, TOKEN);
+  $('#authErr').style.display='none';
+  showApp();
 });
 $('#authPass').addEventListener('keydown', e => { if(e.key==='Enter') $('#authBtn').click(); });
 $('#signOutBtn').addEventListener('click', () => {
