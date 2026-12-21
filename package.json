@@ -1,0 +1,26 @@
+{
+  "dependencies": {
+    "@neon/config": "^1.18.1",
+    "@neon/env": "^2.1.30",
+    "pg": "^8.23.1"
+  },
+  "name": "andaaz_collection_1",
+  "version": "1.0.0",
+  "description": "This workspace's only project is the **Andaaz Collection** storefront in `andaaz/` (handle `andaaz_collection_1`, WhatsApp **+91 84216 16883**), with its seller console at `andaaz/seller.html`. The former 3D interior project was removed completely on 2026-12-20.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/payalecture-hub/andaaz_collection_1.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/payalecture-hub/andaaz_collection_1/issues"
+  },
+  "homepage": "https://github.com/payalecture-hub/andaaz_collection_1#readme"
+}
