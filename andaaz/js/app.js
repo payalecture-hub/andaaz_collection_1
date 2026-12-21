@@ -9,6 +9,21 @@
 
   /* ---------- router ---------- */
   let lastPath = null;
+
+  /* ---------- track order pill (shown when user has past orders) ---------- */
+  function maybeShowTrackPill() {
+    if (document.getElementById('trackPill')) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem('andaaz_my_orders_v1') || '[]');
+      if (!saved.length) return;
+    } catch(e) { return; }
+    const pill = document.createElement('a');
+    pill.id = 'trackPill';
+    pill.href = '#/track';
+    pill.innerHTML = `<svg class="ic" style="width:14px;height:14px"><use href="#i-truck"/></svg> Track your order`;
+    pill.setAttribute('aria-label', 'Track your order');
+    document.body.appendChild(pill);
+  }
   function parseHash() {
     const raw = (location.hash || '#/').replace(/^#\/?/, '');
     const [pathPart, queryPart] = raw.split('?');
@@ -199,5 +214,6 @@
 
   /* ---------- boot ---------- */
   AZ.renderChrome();
+  maybeShowTrackPill();
   route();
 })();
