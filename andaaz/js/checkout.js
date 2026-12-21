@@ -151,6 +151,10 @@
       });
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.error || 'Failed to place order');
+      // Save order locally for My Orders page
+      if (window.AZ && window.AZ.saveOrderLocally) {
+        AZ.saveOrderLocally(data.order_id, phone, name, total);
+      }
       // Clear bag
       AZ.state.bag = [];
       if (AZ.saveBag) AZ.saveBag();

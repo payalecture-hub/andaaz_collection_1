@@ -416,81 +416,186 @@
   /* ---------- order tracking ---------- */
   const TRACK_STEPS = ['pending','confirmed','processing','shipped','delivered'];
   const TRACK_LABELS = { pending:'Order placed', confirmed:'Order confirmed', processing:'Being packed', shipped:'Out for delivery', delivered:'Delivered' };
+  const TRACK_ICONS  = { pending:'📋', confirmed:'✅', processing:'📦', shipped:'🚚', delivered:'🎉' };
   const TRACK_DESC = {
-    pending: 'We\'ve received your order and will confirm it on WhatsApp shortly.',
-    confirmed: 'Your order is confirmed! We\'re getting it ready.',
-    processing: 'Your order is being packed and will ship soon.',
-    shipped: 'Your order is on its way! Delivery in 1–3 days.',
-    delivered: 'Your order has been delivered. Enjoy!',
-    cancelled: 'This order was cancelled. Contact us on WhatsApp if you have questions.',
+    pending:   'We\'ve received your order and will confirm it on WhatsApp shortly.',
+    confirmed: 'Your order is confirmed and we\'re getting it ready.',
+    processing:'Your order is being packed and will ship very soon.',
+    shipped:   'Your order is on its way! Delivery usually takes 1–3 days.',
+    delivered: 'Delivered! We hope you love it.',
+    cancelled: 'This order was cancelled. Message us on WhatsApp if you need help.',
   };
+
+  /* Saved orders: [{id, phone, name, date, status_hint}] in localStorage */
+  const ORDERS_KEY = 'andaaz_my_orders_v1';
+  function getSavedOrders() { try { return JSON.parse(localStorage.getItem(ORDERS_KEY)||'[]'); } catch(e) { return []; } }
+  function saveOrderLocally(id, phone, name, total) {
+    const list = getSavedOrders();
+    if (!list.find(o => o.id === id)) list.unshift({ id, phone, name, total, date: new Date().toISOString() });
+    try { localStorage.setItem(ORDERS_KEY, JSON.stringify(list.slice(0,20))); } catch(e) {}
+  }
+  AZ.saveOrderLocally = saveOrderLocally;
+
   function trackView(id, phone) {
-    const preloaded = id && phone;
+    const saved = getSavedOrders();
+    const hasSaved = saved.length > 0;
     return `<div class="wrap page">
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Home</a><i>/</i><b>Track order</b></nav>
-      <div class="track-wrap">
-        <h1 class="track-title">Track your order</h1>
-        <p class="track-sub">Enter your order ID and the phone number you used at checkout.</p>
-        <form id="trackForm" class="track-form">
-          <div class="track-fields">
-            <input id="trackId" type="text" inputmode="numeric" placeholder="Order ID (e.g. 42)" value="${esc(id||'')}" required>
-            <input id="trackPhone" type="tel" placeholder="Phone number" value="${esc(phone||'')}" required>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Home</a><i>/</i><b>My orders</b></nav>
+      <div class="myorders-wrap">
+
+        ${hasSaved ? `
+        <div class="myorders-history" id="myOrdersHistory">
+          <h2 class="myorders-section-title">Your recent orders</h2>
+          <div class="myorders-list">
+            ${saved.map(o => `
+              <div class="myorders-row" data-load-order="${esc(o.id)}" data-load-phone="${esc(o.phone)}">
+                <div class="myorders-row-left">
+                  <div class="myorders-row-id">Order #${esc(o.id)}</div>
+                  <div class="myorders-row-meta">${o.name ? esc(o.name) + ' · ' : ''}${o.date ? new Date(o.date).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : ''}</div>
+                  ${o.total ? `<div class="myorders-row-total">₹${Number(o.total).toLocaleString('en-IN')}</div>` : ''}
+                </div>
+                <div class="myorders-row-right">
+                  <span class="myorders-track-btn">View status ${icon('arrow-r')}</span>
+                </div>
+              </div>`).join('')}
           </div>
-          <button class="btn btn-ink" type="submit" id="trackBtn">Track order</button>
-        </form>
+        </div>` : ''}
+
+        <div class="myorders-lookup ${hasSaved ? 'myorders-lookup-compact' : ''}">
+          ${hasSaved
+            ? `<h2 class="myorders-section-title">Track a different order</h2>`
+            : `<div class="myorders-hero">
+                <div class="myorders-hero-icon">📦</div>
+                <h1>Track your order</h1>
+                <p>Enter your order ID and phone number to see your order status.</p>
+              </div>`}
+          <form id="trackForm" class="track-form">
+            <div class="track-fields">
+              <div class="track-field-wrap">
+                <label for="trackId">Order ID</label>
+                <input id="trackId" type="text" inputmode="numeric" placeholder="e.g. 42" value="${esc(id||'')}" required>
+              </div>
+              <div class="track-field-wrap">
+                <label for="trackPhone">Phone number</label>
+                <input id="trackPhone" type="tel" placeholder="+91 XXXXX XXXXX" value="${esc(phone||'')}" required>
+              </div>
+            </div>
+            <button class="btn btn-ink track-submit-btn" type="submit" id="trackBtn">
+              ${icon('truck')} Track order
+            </button>
+          </form>
+        </div>
+
         <div id="trackResult"></div>
+
+        <div class="myorders-help">
+          <div class="myorders-help-title">Need help with your order?</div>
+          <div class="myorders-help-cards">
+            <a class="myorders-help-card" href="${esc(AZ.waLink ? AZ.waLink('Hi! I need help with my order.') : '#')}" target="_blank" rel="noopener">
+              ${icon('wa')}<span>Chat on WhatsApp</span>
+            </a>
+            <a class="myorders-help-card" href="#/page/returns">
+              ${icon('refresh')}<span>Returns &amp; exchange</span>
+            </a>
+            <a class="myorders-help-card" href="#/page/shipping">
+              ${icon('truck')}<span>Shipping info</span>
+            </a>
+          </div>
+        </div>
+
       </div>
     </div>`;
   }
+
   function renderTrackResult(order) {
     const items = Array.isArray(order.items) ? order.items : JSON.parse(order.items||'[]');
     const stepIdx = TRACK_STEPS.indexOf(order.status);
     const cancelled = order.status === 'cancelled';
-    const stepsHTML = cancelled ? `<div class="track-cancelled">❌ Order cancelled</div>` : `
-      <div class="track-steps">
-        ${TRACK_STEPS.map((s,i) => `
-          <div class="track-step${i <= stepIdx ? ' done' : ''}${i === stepIdx ? ' active' : ''}">
-            <div class="track-dot"><span>${i < stepIdx ? '✓' : i === stepIdx ? '●' : ''}</span></div>
-            <div class="track-step-label">${TRACK_LABELS[s]}</div>
-          </div>`).join('')}
-      </div>`;
+    const stepsHTML = cancelled
+      ? `<div class="track-cancelled">❌ This order was cancelled.</div>`
+      : `<div class="track-steps">
+          ${TRACK_STEPS.map((s,i) => `
+            <div class="track-step${i <= stepIdx ? ' done' : ''}${i === stepIdx ? ' active' : ''}">
+              <div class="track-dot">${i < stepIdx ? '✓' : i === stepIdx ? TRACK_ICONS[s]||'●' : ''}</div>
+              <div class="track-step-label">${TRACK_LABELS[s]}</div>
+            </div>`).join('')}
+        </div>`;
     return `
-      <div class="track-card">
+      <div class="track-card" id="trackCard">
         <div class="track-card-head">
           <div>
             <div class="track-order-id">Order #${esc(order.id)}</div>
-            <div class="track-order-date">${new Date(order.created_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</div>
+            <div class="track-order-date">${new Date(order.created_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
+            ${order.customer_name ? `<div style="font-size:13px;margin-top:2px;color:#666">${esc(order.customer_name)}${order.customer_city ? ' · '+esc(order.customer_city) : ''}</div>` : ''}
           </div>
-          <span class="badge badge-${esc(order.status)}">${esc(order.status)}</span>
+          <span class="badge badge-${esc(order.status)}" style="font-size:12px">${esc(order.status.charAt(0).toUpperCase()+order.status.slice(1))}</span>
         </div>
-        <div class="track-status-desc">${esc(TRACK_DESC[order.status]||'')}</div>
+        <div class="track-status-banner track-status-banner-${esc(order.status)}">
+          <span class="track-status-emoji">${TRACK_ICONS[order.status]||'📋'}</span>
+          <span>${esc(TRACK_DESC[order.status]||'')}</span>
+        </div>
         ${stepsHTML}
         <div class="track-items">
-          ${items.map(i=>`<div class="track-item"><span>${esc(i.title||i.handle)}</span><span style="color:var(--muted)">Size ${esc(i.size)} × ${esc(i.qty)}</span><span>₹${Number((i.price||0)*(i.qty||1)).toLocaleString('en-IN')}</span></div>`).join('')}
-          <div class="track-item track-total"><span><b>Total</b></span><span></span><span><b>₹${Number(order.total_amount||0).toLocaleString('en-IN')}</b></span></div>
+          <div class="track-items-title">Items in your order</div>
+          ${items.map(i=>`
+            <div class="track-item">
+              <div class="track-item-info">
+                <div class="track-item-name">${esc(i.title||i.handle)}</div>
+                <div class="track-item-meta">Size ${esc(i.size)} · Qty ${esc(i.qty)}</div>
+              </div>
+              <div class="track-item-price">₹${Number((i.price||0)*(i.qty||1)).toLocaleString('en-IN')}</div>
+            </div>`).join('')}
+          <div class="track-total-row">
+            <span>Order total</span>
+            <span>₹${Number(order.total_amount||0).toLocaleString('en-IN')}</span>
+          </div>
         </div>
-        <a class="btn btn-out" href="${esc(AZ.waLink ? AZ.waLink(`Hi! I have a question about order #${order.id}.`) : '#')}" target="_blank" rel="noopener" style="margin-top:16px;width:100%;justify-content:center">${icon('wa')}Contact us about this order</a>
+        <div class="track-card-foot">
+          <a class="btn btn-out btn-sm" href="${esc(AZ.waLink ? AZ.waLink('Hi! I have a question about order #'+order.id+'.') : '#')}" target="_blank" rel="noopener">${icon('wa')}Question about this order</a>
+        </div>
       </div>`;
   }
+
   function afterTrack() {
     const form = $('#trackForm'); if (!form) return;
-    // Auto-load if URL had params
     const id = $('#trackId').value.trim(), phone = $('#trackPhone').value.trim();
     if (id && phone) doTrack(id, phone);
     form.addEventListener('submit', (e) => { e.preventDefault(); doTrack($('#trackId').value.trim(), $('#trackPhone').value.trim()); });
+    // click on saved order row
+    document.addEventListener('click', function onRowClick(e) {
+      if (!$('#trackForm')) { document.removeEventListener('click', onRowClick); return; }
+      const row = e.target.closest('[data-load-order]');
+      if (!row) return;
+      $('#trackId').value = row.dataset.loadOrder;
+      $('#trackPhone').value = row.dataset.loadPhone;
+      doTrack(row.dataset.loadOrder, row.dataset.loadPhone);
+      document.getElementById('trackResult')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }
+
   async function doTrack(id, phone) {
     const btn = $('#trackBtn'), res = $('#trackResult'); if (!btn||!res) return;
-    btn.disabled = true; btn.textContent = 'Looking up…';
-    res.innerHTML = '';
+    const origHTML = btn.innerHTML;
+    btn.disabled = true; btn.innerHTML = 'Looking up…';
+    res.innerHTML = `<div class="track-loading"><div class="track-spinner"></div>Fetching your order…</div>`;
     try {
-      const r = await fetch(`/api/track?id=${encodeURIComponent(id)}&phone=${encodeURIComponent(phone)}`);
+      const r = await fetch(`/api/track?id=${encodeURIComponent(id)}&phone=${encodeURIComponent(phone.replace(/\s/g,''))}`);
       const data = await r.json();
-      if (!r.ok) { res.innerHTML = `<div class="track-error">${esc(data.error||'Not found')}</div>`; }
-      else { res.innerHTML = renderTrackResult(data); }
-    } catch(e) { res.innerHTML = `<div class="track-error">Could not connect. Please try again.</div>`; }
-    btn.disabled = false; btn.textContent = 'Track order';
+      if (!r.ok) {
+        res.innerHTML = `<div class="track-error">
+          <b>Order not found.</b> ${esc(data.error||'')}
+          <div style="margin-top:8px;font-size:13px">Double-check the order ID from your confirmation screen and the phone number you entered at checkout.</div>
+        </div>`;
+      } else {
+        res.innerHTML = renderTrackResult(data);
+        res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    } catch(e) {
+      res.innerHTML = `<div class="track-error">Could not connect. Please check your internet and try again.</div>`;
+    }
+    btn.disabled = false; btn.innerHTML = origHTML;
   }
+
 
   Object.assign(AZ, {
     collectionView, afterCollection, productView, afterProduct, pdpSetImg, pdpSetSize, pdpSetQty, pdpAdd, pdpSticky,
