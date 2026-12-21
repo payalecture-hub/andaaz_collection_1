@@ -886,3 +886,53 @@ body.co-open { overflow:hidden; }
 @keyframes pillIn { from { opacity:0; transform: translateX(-50%) translateY(10px); } to { opacity:1; transform: translateX(-50%) translateY(0); } }
 body.has-stickybar #trackPill { bottom: 130px; }
 @media(max-width:480px) { #trackPill { font-size:12px; padding:9px 16px; } }
+/* ---- Homepage track order banner ---- */
+.track-banner-sec { background: #f7f7f5; }
+.track-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  background: #fff;
+  border: 1.5px solid var(--border, #e5e5e3);
+  border-radius: 16px;
+  padding: 32px 36px;
+  max-width: 700px;
+  margin: 0 auto;
+}
+.track-banner-icon { font-size: 44px; line-height: 1; flex-shrink: 0; margin-top: 4px; }
+.track-banner-title { font-size: 20px; font-weight: 750; margin: 0 0 6px; }
+.track-banner-sub { font-size: 14px; color: #666; margin: 0 0 20px; line-height: 1.5; }
+.track-banner-form {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.track-banner-form input {
+  flex: 1 1 140px;
+  min-width: 100px;
+  border: 1.5px solid var(--border, #e5e5e3);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  background: #fafaf8;
+  transition: border .15s;
+}
+.track-banner-form input:focus { border-color: var(--ink, #0d0d0d); background: #fff; }
+.track-banner-form .btn { flex-shrink: 0; display: flex; align-items: center; gap: 7px; padding: 10px 20px; }
+.hom-track-err {
+  margin-top: 10px;
+  background: #fee2e2;
+  color: #991b1b;
+  border-radius: 7px;
+  padding: 9px 12px;
+  font-size: 13px;
+}
+@media (max-width: 600px) {
+  .track-banner { flex-direction: column; gap: 16px; padding: 24px 20px; }
+  .track-banner-icon { font-size: 36px; }
+  .track-banner-form { flex-direction: column; }
+  .track-banner-form input { width: 100%; }
+  .track-banner-form .btn { width: 100%; justify-content: center; }
+}

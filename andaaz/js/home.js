@@ -220,6 +220,26 @@
       </div>`;
   }
 
+  /* ---------- track order banner ---------- */
+  function trackBannerHTML() {
+    return `
+    <section class="sec track-banner-sec" id="secTrack">
+      <div class="track-banner">
+        <div class="track-banner-icon">📦</div>
+        <div class="track-banner-body">
+          <h2 class="track-banner-title">Already ordered? Track it here.</h2>
+          <p class="track-banner-sub">Enter your order ID and phone number to see live status — from packing to your doorstep.</p>
+          <form class="track-banner-form" id="homTrackForm">
+            <input id="homTrackId" type="text" inputmode="numeric" placeholder="Order ID" required>
+            <input id="homTrackPhone" type="tel" placeholder="Phone number" required>
+            <button class="btn btn-ink" type="submit">${icon('truck')} Track order</button>
+          </form>
+          <div id="homTrackResult"></div>
+        </div>
+      </div>
+    </section>`;
+  }
+
   function homeView() {
     return `
       <section class="hero" id="hero" aria-roledescription="carousel" aria-label="Featured drops">${heroHTML()}</section>
@@ -230,6 +250,7 @@
       <section class="sec sec-bone" id="secSale">${saleHTML()}</section>
       <section class="sec" id="secValues">${valuesHTML()}</section>
       <section class="sec sec-tight" id="secReviews">${reviewsHTML()}</section>
+      ${trackBannerHTML()}
       <section class="sec" id="secNews">${newsHTML()}</section>`;
   }
   function afterHome() {
@@ -243,6 +264,32 @@
       const list = AZ.store.get(AZ.KEYS.news, []); if (!list.includes(email)) list.push(email);
       AZ.store.set(AZ.KEYS.news, list);
       nf.reset(); AZ.toast("You're on the list — see you at the next drop", 'check');
+    });
+    // Home track form
+    const htf = $('#homTrackForm');
+    if (htf) htf.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = $('#homTrackId').value.trim();
+      const phone = $('#homTrackPhone').value.trim();
+      const res = $('#homTrackResult');
+      const btn = htf.querySelector('button');
+      if (!id || !phone) return;
+      const orig = btn.innerHTML;
+      btn.disabled = true; btn.textContent = 'Looking up…';
+      res.innerHTML = '';
+      try {
+        const r = await fetch(`/api/track?id=${encodeURIComponent(id)}&phone=${encodeURIComponent(phone.replace(/\s/g,''))}`);
+        const data = await r.json();
+        if (!r.ok) {
+          res.innerHTML = `<div class="hom-track-err">Order not found — check your order ID and the phone number you used at checkout.</div>`;
+        } else {
+          // Redirect to full track page with pre-filled params
+          location.hash = `#/track?id=${encodeURIComponent(id)}&phone=${encodeURIComponent(phone.replace(/\s/g,''))}`;
+        }
+      } catch(err) {
+        res.innerHTML = `<div class="hom-track-err">Could not connect. Please try again.</div>`;
+      }
+      btn.disabled = false; btn.innerHTML = orig;
     });
   }
 
