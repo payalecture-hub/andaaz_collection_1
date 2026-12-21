@@ -88,6 +88,10 @@
           <input id="coPhone" name="customer_phone" type="tel" autocomplete="tel" placeholder="+91 XXXXX XXXXX" required>
         </div>
         <div class="co-field">
+          <label for="coEmail">Email <span style="color:#888;font-weight:400">(for order updates)</span></label>
+          <input id="coEmail" name="customer_email" type="email" autocomplete="email" placeholder="you@email.com">
+        </div>
+        <div class="co-field">
           <label for="coAddress">Delivery address <span aria-hidden="true">*</span></label>
           <input id="coAddress" name="customer_address" type="text" autocomplete="street-address" placeholder="House no, street, area" required>
         </div>
@@ -123,6 +127,7 @@
     // basic validation
     const name = form.customer_name.value.trim();
     const phone = form.customer_phone.value.trim();
+    const email = form.customer_email ? form.customer_email.value.trim() : '';
     const address = form.customer_address.value.trim();
     const city = form.customer_city.value.trim();
     const pincode = form.customer_pincode.value.trim();
@@ -144,6 +149,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           customer_name: name, customer_phone: phone,
+          customer_email: email || null,
           customer_address: address, customer_city: city, customer_pincode: pincode,
           items: lines.map(l => ({ handle: l.handle, title: l.title, size: l.size, qty: l.qty, price: l.price })),
           total_amount: total,
@@ -160,6 +166,14 @@
       if (AZ.saveBag) AZ.saveBag();
       if (AZ.onBagChange) AZ.onBagChange();
       if (AZ.renderBag) AZ.renderBag();
+      // Show track pill immediately
+      if (!document.getElementById('trackPill')) {
+        const pill = document.createElement('a');
+        pill.id = 'trackPill';
+        pill.href = '#/track';
+        pill.innerHTML = `<svg class="ic" style="width:14px;height:14px"><use href="#i-truck"/></svg> Track your order`;
+        document.body.appendChild(pill);
+      }
       renderConfirm(data.order_id, name, phone);
     } catch (err) {
       btn.disabled = false;
