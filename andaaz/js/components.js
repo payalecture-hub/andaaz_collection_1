@@ -196,8 +196,8 @@
       ${t.savings ? `<div class="sum-row save"><span>You save</span><b>− ${fmt(t.savings)}</b></div>` : ''}
       <div class="sum-row"><span>Shipping</span><b>${t.shipping ? fmt(t.shipping) : 'FREE'}</b></div>
       <div class="sum-row total"><span>Total</span><b>${fmt(t.total)}</b></div>
-      <a class="btn btn-signal btn-block" id="bagCheckout" href="${esc(AZ.checkoutLink())}" target="_blank" rel="noopener">${icon('wa')}Order on WhatsApp</a>
-      <div class="secure-note">${icon('shield')}<span>${esc(CFG.codNote)} · We confirm every order on WhatsApp before dispatch.</span></div>`;
+      <button class="btn btn-signal btn-block" id="bagCheckout" type="button" onclick="window.AZ&&window.AZ.openCheckout?window.AZ.openCheckout():null">${icon('bag')}Place order</button>
+      <div class="secure-note">${icon('shield')}<span>${esc(CFG.codNote)} · We confirm every order before dispatch.</span></div>`;
   }
 
   /* ---------- wishlist drawer ---------- */

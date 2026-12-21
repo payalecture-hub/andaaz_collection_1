@@ -237,7 +237,7 @@
                 </span>
                 <button class="btn btn-ink" type="button" id="pdpAdd">Add to bag</button>
               </div>
-              <button class="btn btn-signal btn-block pdp-buynow" type="button" id="pdpBuy">${icon('wa')}Buy now on WhatsApp</button>`}
+              <button class="btn btn-signal btn-block pdp-buynow" type="button" id="pdpBuy">${icon('bag')}Place order</button>`}
           ${pdpTrust()}
           ${pdpAcc(p)}
         </div>
@@ -291,7 +291,7 @@
       if (e.target.closest('#qtyPlus')) { pdpSetQty(pdp.qty + 1); return; }
       if (e.target.closest('#pdpAdd')) { pdpAdd(false); return; }
       if (e.target.closest('#stickyAdd')) { pdpAdd(true); return; }
-      if (e.target.closest('#pdpBuy')) { if (!pdp.size) { pdpAdd(false); return; } window.open(AZ.waLink(`Hi ${CFG.brand}! I'd like to order:\n\n• ${p.title} — Size ${pdp.size} × ${pdp.qty} = ${fmt(p.price * pdp.qty)}\n\nPlease confirm availability.`), '_blank', 'noopener'); }
+      if (e.target.closest('#pdpBuy')) { pdpAdd(false); if (window.AZ && window.AZ.openCheckout) { AZ.closeDrawers && AZ.closeDrawers(); AZ.openCheckout(); } return; }
     });
     window.addEventListener('scroll', pdpSticky, { passive: true });
     pdpSticky();
