@@ -4,7 +4,7 @@ const { Client } = pkg;
 const BRAND = 'Andaaz Collection';
 const SITE  = 'https://andaaz-collection-1.vercel.app';
 const WA    = 'https://wa.me/918421616883';
-const FROM_EMAIL = 'orders@andaazcollection.in';
+const FROM_EMAIL = 'paya.lecture@gmail.com';
 const FROM_NAME  = BRAND;
 
 const STATUS_SUBJECT = {
